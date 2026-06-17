@@ -7,13 +7,32 @@ Portfolio demo built with Salesforce DX to showcase Apex, LWC, integrations, asy
 
 ## Project vision
 
-A production-style mini app (Quote / Deal Desk theme) designed for job applications: readable architecture, bulk-safe Apex, tested code, and a short demo video walkthrough.
+A production-style AI model subscription platform: sell different AI models on tiered plans with usage limits, while tracking standalone license requirements per product.
+
+## Data model
+
+```
+Account
+   └── Customer_Subscription__c ──► Subscription_Plan__c ──► AI_Model__c
+                                           (limits: tokens, RPM, storage)
+
+License__c  ◄── Product_License_Requirement__c ──► AI_Model__c
+(standalone)         (junction: required / optional)
+```
+
+| Object | Purpose |
+| ------ | ------- |
+| `AI_Model__c` | Product catalog — GPT-4o, Claude, etc. |
+| `Subscription_Plan__c` | Tier per model with token limits, RPM, pricing |
+| `Customer_Subscription__c` | Customer's active subscription + usage tracking |
+| `License__c` | Standalone license catalog (regulatory, compliance, deployment) |
+| `Product_License_Requirement__c` | Which licenses each model requires |
 
 ## Development roadmap
 
 | Phase | Focus | Status |
 | ----- | ----- | ------ |
-| 1 | Data model — custom objects, fields, relationships | Planned |
+| 1 | Data model — custom objects, fields, relationships | Complete |
 | 2 | LWC wizard — create records, line items, submit | Planned |
 | 3 | Business rules — discount thresholds, approval routing | Planned |
 | 4 | Manager approval inbox LWC | Planned |
