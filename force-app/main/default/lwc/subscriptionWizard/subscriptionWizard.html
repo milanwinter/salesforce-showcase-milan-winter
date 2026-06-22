@@ -1,0 +1,242 @@
+<template>
+    <lightning-card title="New Customer Subscription" icon-name="standard:contract">
+        <div class="slds-p-around_medium">
+            <lightning-progress-indicator current-step={currentStep} type="path" variant="base">
+                <template for:each={steps} for:item="step">
+                    <lightning-progress-step
+                        key={step.value}
+                        label={step.label}
+                        value={step.value}
+                    ></lightning-progress-step>
+                </template>
+            </lightning-progress-indicator>
+
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-p-vertical_large">
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:true={isAccountModelStep}>
+                    <div class="step-section">
+                        <h2 class="slds-text-heading_small slds-m-bottom_small">Customer account</h2>
+                        <lightning-record-picker
+                            label="Account"
+                            placeholder="Search accounts..."
+                            object-api-name="Account"
+                            value={selectedAccountId}
+                            onchange={handleAccountChange}
+                            required
+                        ></lightning-record-picker>
+                    </div>
+
+                    <div class="step-section">
+                        <h2 class="slds-text-heading_small slds-m-bottom_small">AI model</h2>
+                        <template if:true={hasModels}>
+                            <div class="model-grid">
+                                <template for:each={modelCards} for:item="model">
+                                    <article
+                                        key={model.id}
+                                        class={model.cardClass}
+                                        data-id={model.id}
+                                        onclick={handleModelSelect}
+                                    >
+                                        <div class="slds-grid slds-grid_vertical-align-center">
+                                            <lightning-icon
+                                                icon-name="standard:bot"
+                                                size="small"
+                                                class="slds-m-right_small"
+                                            ></lightning-icon>
+                                            <div>
+                                                <h3 class="slds-text-heading_small">{model.name}</h3>
+                                                <p class="slds-text-body_small slds-text-color_weak">
+                                                    {model.provider}
+                                                    <template if:true={model.modelIdentifier}>
+                                                        · {model.modelIdentifier}
+                                                    </template>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <template if:true={model.description}>
+                                            <p class="slds-m-top_small slds-text-body_small">{model.description}</p>
+                                        </template>
+                                    </article>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasModels}>
+                            <div class="slds-text-color_weak">No active AI models are available.</div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={isPlanStep}>
+                    <div class="step-section">
+                        <h2 class="slds-text-heading_small slds-m-bottom_small">
+                            Subscription plan for {selectedModel.name}
+                        </h2>
+                        <template if:true={hasPlans}>
+                            <div class="plan-grid">
+                                <template for:each={planCards} for:item="plan">
+                                    <article
+                                        key={plan.id}
+                                        class={plan.cardClass}
+                                        data-id={plan.id}
+                                        onclick={handlePlanSelect}
+                                    >
+                                        <h3 class="slds-text-heading_small">{plan.name}</h3>
+                                        <p class="plan-price">${plan.price}</p>
+                                        <ul class="plan-details">
+                                            <li>{plan.billingPeriod} billing</li>
+                                            <li>{plan.supportTier} support</li>
+                                            <li>{plan.monthlyTokenLimit} tokens / month</li>
+                                            <li>{plan.requestsPerMinute} requests / minute</li>
+                                        </ul>
+                                    </article>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasPlans}>
+                            <div class="slds-text-color_weak">
+                                No active plans are configured for this model.
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={isDetailsStep}>
+                    <div class="step-section">
+                        <h2 class="slds-text-heading_small slds-m-bottom_small">Subscription details</h2>
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <lightning-input
+                                    type="date"
+                                    label="Start date"
+                                    value={startDate}
+                                    onchange={handleStartDateChange}
+                                    required
+                                ></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <lightning-input
+                                    type="date"
+                                    label="End date"
+                                    value={endDate}
+                                    onchange={handleEndDateChange}
+                                ></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <lightning-combobox
+                                    label="Status"
+                                    value={status}
+                                    options={statusOptions}
+                                    onchange={handleStatusChange}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-grid slds-grid_vertical-align-end">
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Auto renew"
+                                    checked={autoRenew}
+                                    onchange={handleAutoRenewChange}
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={isReviewStep}>
+                    <div class="step-section">
+                        <h2 class="slds-text-heading_small slds-m-bottom_small">Review subscription</h2>
+                        <dl class="review-list">
+                            <div class="review-item">
+                                <dt>Account</dt>
+                                <dd>{selectedAccountName}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>AI model</dt>
+                                <dd>{selectedModel.name}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>Plan</dt>
+                                <dd>{selectedPlan.name}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>Price</dt>
+                                <dd>{formattedPrice} / {selectedPlan.billingPeriod}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>Token limit</dt>
+                                <dd>{formattedTokenLimit} / month</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>Start date</dt>
+                                <dd>{startDate}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>End date</dt>
+                                <dd>{reviewEndDate}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>Status</dt>
+                                <dd>{status}</dd>
+                            </div>
+                            <div class="review-item">
+                                <dt>Auto renew</dt>
+                                <dd>{reviewAutoRenew}</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="step-section">
+                        <h2 class="slds-text-heading_small slds-m-bottom_small">License requirements</h2>
+                        <template if:true={hasLicenseLineItems}>
+                            <lightning-datatable
+                                key-field="id"
+                                data={licenseLineItems}
+                                columns={licenseColumns}
+                                hide-checkbox-column
+                            ></lightning-datatable>
+                        </template>
+                        <template if:false={hasLicenseLineItems}>
+                            <div class="slds-text-color_weak">
+                                No license requirements apply to this plan.
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+
+            <div class="slds-grid slds-grid_align-spread slds-m-top_large wizard-actions">
+                <div>
+                    <template if:false={isFirstStep}>
+                        <lightning-button
+                            label="Back"
+                            onclick={handlePrevious}
+                            disabled={isSubmitting}
+                        ></lightning-button>
+                    </template>
+                </div>
+                <div>
+                    <template if:true={isLastStep}>
+                        <lightning-button
+                            variant="brand"
+                            label="Create subscription"
+                            onclick={handleSubmit}
+                            disabled={isSubmitting}
+                        ></lightning-button>
+                    </template>
+                    <template if:false={isLastStep}>
+                        <lightning-button
+                            variant="brand"
+                            label="Next"
+                            onclick={handleNext}
+                            disabled={isNextDisabled}
+                        ></lightning-button>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>
