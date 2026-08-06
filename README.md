@@ -33,7 +33,7 @@ License__c  ◄── Product_License_Requirement__c ──► AI_Model__c
 | Phase | Focus | Status |
 | ----- | ----- | ------ |
 | 1 | Data model — custom objects, fields, relationships | Complete |
-| 2 | LWC wizard — create records, line items, submit | Planned |
+| 2 | LWC wizard — create records, line items, submit | Complete |
 | 3 | Business rules — discount thresholds, approval routing | Planned |
 | 4 | Manager approval inbox LWC | Planned |
 | 5 | Async processing — Queueable / Platform Events | Planned |

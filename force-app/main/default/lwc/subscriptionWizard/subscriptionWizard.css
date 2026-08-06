@@ -1,0 +1,72 @@
+.selection-card {
+    border: 1px solid var(--lwc-colorBorder, #dddbda);
+    border-radius: 0.25rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.selection-card:hover {
+    border-color: var(--lwc-brandAccessible, #0176d3);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.selection-card_selected {
+    border-color: var(--lwc-brandAccessible, #0176d3);
+    box-shadow: 0 0 0 1px var(--lwc-brandAccessible, #0176d3);
+    background-color: var(--lwc-colorBackgroundRowSelected, #f3f9ff);
+}
+
+.step-section {
+    margin-top: 1.5rem;
+}
+
+.model-grid,
+.plan-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.plan-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+.plan-details {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.plan-details li {
+    color: var(--lwc-colorTextWeak, #706e6b);
+    font-size: 0.8125rem;
+    margin-bottom: 0.25rem;
+}
+
+.review-list {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    margin: 0;
+}
+
+.review-item dt {
+    color: var(--lwc-colorTextWeak, #706e6b);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.review-item dd {
+    font-weight: 600;
+    margin: 0.125rem 0 0;
+}
+
+.wizard-actions {
+    border-top: 1px solid var(--lwc-colorBorder, #dddbda);
+    padding-top: 1rem;
+}
